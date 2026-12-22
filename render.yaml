@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: dynamic-portfolio
+    runtime: docker
+    plan: 0.5c-512mb
+    branch: main
+    autoDeployTrigger: commit
+    healthCheckPath: /healthz
+    preDeployCommand: python -m flask --app run.py init-db
+    disk:
+      name: portfolio-uploads
+      mountPath: /app/app/static/uploads
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: INITIAL_ADMIN_USERNAME
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false

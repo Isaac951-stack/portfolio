@@ -83,6 +83,25 @@ Do not commit credentials. Store the complete `DATABASE_URL` in the host's secre
 
 The app is deployable as a Docker container or with a platform that supports a Procfile. Set `APP_ENV=production`, `SECRET_KEY`, and a MySQL `DATABASE_URL` in the hosting platform's secret settings. `APP_ENV=production` enables HTTPS-only session cookies and requires both the secret key and MySQL configuration at startup.
 
+### Render + Filess.io
+
+The repository includes a Render Blueprint at [`render.yaml`](./render.yaml). To deploy:
+
+1. Create a MySQL database in [Filess.io](https://panel.filess.io/) and allow remote connections from Render if the database panel requires it. Copy its hostname, port, database name, username, and password. Keep these credentials private.
+2. Open [Render New Blueprint](https://dashboard.render.com/blueprint/new), connect GitHub, and select `Isaac951-stack/portfolio` on the `main` branch. Render reads `render.yaml` and asks for the values marked `sync: false`.
+3. Enter `DATABASE_URL` in this SQLAlchemy format, using the Filess connection details:
+
+   ```text
+   mysql+pymysql://DB_USER:DB_PASSWORD@DB_HOST:DB_PORT/DB_NAME
+   ```
+
+   URL-encode special characters in the username or password. Do not paste the connection string into GitHub or chat. Render generates `SECRET_KEY`; provide a unique admin username, email, and password of at least 12 characters in the initial admin fields.
+4. Review the Blueprint's paid web-service and persistent-disk resources before confirming. The disk is mounted at `/app/app/static/uploads` so project images and CV uploads survive deploys. A persistent disk requires a paid Render web service.
+5. The configured pre-deploy command runs `flask init-db` before each deployment. It creates missing tables and initial site records, and creates the initial administrator only if that username is not already present. It does not migrate changed columns in an existing database; generate and commit Alembic migrations for future schema changes.
+6. Wait for the service health check to pass at `/healthz`, then open the `onrender.com` URL shown in the Render dashboard. Sign in at `/admin/login`. Remove `INITIAL_ADMIN_PASSWORD` from the Render service environment after the administrator has been created.
+
+The app requires an externally reachable Filess MySQL endpoint. If Filess enforces inbound IP allowlisting or TLS, configure those options in Filess and use its required connection settings. Do not use a local `127.0.0.1` database address for a hosted service.
+
 ### Docker
 
 Build and run locally (use a reachable MySQL server and replace the example values):
