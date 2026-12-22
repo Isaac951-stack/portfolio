@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }} — Admin{% endblock %}{% block page_title %}{{ title }}{% endblock %}
+{% block admin_content %}
+<div class="admin-heading"><div><span class="section-kicker">Manage your content</span><h1>{{ title }}</h1><p>Changes here are reflected on your public portfolio.</p></div>
+  {% if section == 'skills' %}<a class="btn btn-primary rounded-pill px-4" href="{{ url_for('admin.skill_form') }}"><i class="fa-solid fa-plus me-2"></i>Add skill</a>
+  {% elif section == 'projects' %}<a class="btn btn-primary rounded-pill px-4" href="{{ url_for('admin.project_form') }}"><i class="fa-solid fa-plus me-2"></i>Add project</a>
+  {% elif section == 'blog' %}<a class="btn btn-primary rounded-pill px-4" href="{{ url_for('admin.blog_form') }}"><i class="fa-solid fa-plus me-2"></i>New post</a>
+  {% elif section == 'social' %}<a class="btn btn-primary rounded-pill px-4" href="{{ url_for('admin.social_form') }}"><i class="fa-solid fa-plus me-2"></i>Add social link</a>{% endif %}
+</div>
+<section class="admin-panel">
+  {% if not items %}<div class="admin-empty"><i class="fa-regular fa-folder-open"></i><h2>Nothing here yet</h2><p>When you add content, it will appear here.</p></div>
+  {% else %}<div class="table-responsive"><table class="table admin-table"><thead><tr>
+    {% if section == 'skills' %}<th>Skill</th><th>Category</th><th>Proficiency</th><th>Order</th>
+    {% elif section == 'projects' %}<th>Project</th><th>Category</th><th>Visibility</th><th>Featured</th>
+    {% elif section == 'blog' %}<th>Article</th><th>Category</th><th>Status</th><th>Updated</th>
+    {% elif section == 'messages' %}<th>From</th><th>Subject</th><th>Received</th><th>Status</th>
+    {% elif section == 'social' %}<th>Platform</th><th>URL</th><th>Icon</th><th>Order</th>{% endif %}<th>Actions</th></tr></thead><tbody>
+    {% for item in items %}<tr>
+      {% if section == 'skills' %}<td><strong><i class="{{ item.icon }} me-2" style="color:{{ item.color }}"></i>{{ item.name }}</strong><small>{{ item.description }}</small></td><td>{{ item.category }}</td><td><div class="table-progress"><span>{{ item.percentage }}%</span><div><i style="width:{{ item.percentage }}%;background:{{ item.color }}"></i></div></div></td><td>{{ item.sort_order }}</td>
+      {% elif section == 'projects' %}<td><div class="table-media">{% if item.thumbnail %}<img src="{{ url_for('static', filename='uploads/' ~ item.thumbnail) }}" alt="">{% else %}<span><i class="fa-solid fa-layer-group"></i></span>{% endif %}<strong>{{ item.title }}</strong></div></td><td>{{ item.category }}</td><td><span class="status-pill {{ 'status-published' if item.published else 'status-draft' }}">{{ 'Published' if item.published else 'Draft' }}</span></td><td>{{ 'Yes' if item.featured else '—' }}</td>
+      {% elif section == 'blog' %}<td><strong>{{ item.title }}</strong><small>{{ item.summary|truncate(90) }}</small></td><td>{{ item.category.name if item.category else '—' }}</td><td><span class="status-pill {{ 'status-published' if item.status == 'published' else 'status-draft' }}">{{ item.status|title }}</span></td><td>{{ item.updated_at.strftime('%b %d, %Y') if item.updated_at else '—' }}</td>
+      {% elif section == 'messages' %}<td><strong>{{ item.name }}</strong><small>{{ item.email }}</small></td><td><a class="message-subject" href="{{ url_for('admin.message_detail', item_id=item.id) }}">{{ item.subject }}</a></td><td>{{ item.created_at.strftime('%b %d, %Y · %H:%M') }}</td><td><span class="status-pill {{ 'status-unread' if not item.is_read else 'status-published' }}">{{ 'Unread' if not item.is_read else 'Read' }}</span></td>
+      {% elif section == 'social' %}<td><strong><i class="{{ item.icon }} me-2"></i>{{ item.platform }}</strong></td><td><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.url|truncate(45) }}</a></td><td>{{ item.icon }}</td><td>{{ item.sort_order }}</td>{% endif %}
+      <td class="action-cell">
+        {% if section == 'skills' %}<a class="table-action" href="{{ url_for('admin.skill_form', item_id=item.id) }}">Edit</a>
+        {% elif section == 'projects' %}<a class="table-action" href="{{ url_for('admin.project_form', item_id=item.id) }}">Edit</a>
+        {% elif section == 'blog' %}<a class="table-action" href="{{ url_for('admin.blog_form', item_id=item.id) }}">Edit</a>
+        {% elif section == 'messages' %}<a class="table-action" href="{{ url_for('admin.message_detail', item_id=item.id) }}">Open</a><form method="post" action="{{ url_for('admin.message_toggle', item_id=item.id) }}">{{ csrf_token() }}<button class="table-action">{{ 'Mark unread' if item.is_read else 'Mark read' }}</button></form>
+        {% elif section == 'social' %}<a class="table-action" href="{{ url_for('admin.social_form', item_id=item.id) }}">Edit</a>{% endif %}
+        {% if section in ['skills','projects','blog','social'] %}<form method="post" action="{{ url_for('admin.skill_delete', item_id=item.id) if section == 'skills' else (url_for('admin.project_delete', item_id=item.id) if section == 'projects' else (url_for('admin.blog_delete', item_id=item.id) if section == 'blog' else url_for('admin.social_delete', item_id=item.id))) }}" data-confirm="Delete this item? This cannot be undone.">{{ csrf_token() }}<button class="table-action text-danger">Delete</button></form>{% elif section == 'messages' %}<form method="post" action="{{ url_for('admin.message_delete', item_id=item.id) }}" data-confirm="Delete this message?">{{ csrf_token() }}<button class="table-action text-danger">Delete</button></form>{% endif %}
+      </td>
+    </tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>
+{% endblock %}

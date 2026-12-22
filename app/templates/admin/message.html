@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}
+{% block title %}Message from {{ item.name }} — Admin{% endblock %}{% block page_title %}Contact message{% endblock %}
+{% block admin_content %}
+<div class="admin-heading"><div><a class="back-link" href="{{ url_for('admin.messages') }}">← All messages</a><h1>{{ item.subject }}</h1><p>Received {{ item.created_at.strftime('%B %d, %Y at %H:%M') }}</p></div><form method="post" action="{{ url_for('admin.message_toggle', item_id=item.id) }}">{{ csrf_token() }}<button class="btn btn-outline-primary rounded-pill">Mark as {{ 'unread' if item.is_read else 'read' }}</button></form></div>
+<section class="admin-panel message-detail"><div class="message-sender"><span class="message-avatar">{{ item.name[:1]|upper }}</span><div><strong>{{ item.name }}</strong><a href="mailto:{{ item.email }}">{{ item.email }}</a></div></div><div class="message-body">{{ item.message }}</div><a class="btn btn-primary rounded-pill" href="mailto:{{ item.email }}?subject={{ ('Re: ' ~ item.subject)|urlencode }}"><i class="fa-regular fa-envelope me-2"></i>Reply by email</a></section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="adminSidebar">
+    <a class="admin-brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark">P</span><span>Portfolio<span class="brand-sub">ADMIN CONSOLE</span></span></a>
+    <div class="sidebar-label">Workspace</div>
+    <nav class="admin-nav">
+      {% set links = [('dashboard','Overview','fa-solid fa-chart-pie'),('settings','Website settings','fa-solid fa-sliders'),('about','About section','fa-regular fa-user'),('skills','Skills','fa-solid fa-bolt'),('projects','Projects','fa-regular fa-folder-open'),('blog','Blog','fa-regular fa-pen-to-square'),('resume','CV / Resume','fa-regular fa-file-lines'),('messages','Messages','fa-regular fa-envelope'),('social','Social links','fa-solid fa-share-nodes'),('account','Account settings','fa-solid fa-shield-halved')] %}
+      {% for endpoint, label, icon in links %}<a class="{% if section == endpoint %}active{% endif %}" href="{{ url_for('admin.' ~ endpoint) }}"><i class="{{ icon }}"></i><span>{{ label }}</span>{% if endpoint == 'messages' and unread_message_count %}<span class="sidebar-count">{{ unread_message_count }}</span>{% endif %}</a>{% endfor %}
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="{{ url_for('public.home') }}" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>View website</span></a>
+      <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf_token() }}<button><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Sign out</span></button></form>
+    </div>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-topbar"><button class="sidebar-toggle" type="button" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button><div><span class="topbar-title">{% block page_title %}Dashboard{% endblock %}</span><small>Signed in as {{ current_user.username }}</small></div><a class="topbar-avatar" href="{{ url_for('admin.account') }}">{{ current_user.username[:1]|upper }}</a></header>
+    <main class="admin-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="alert alert-{{ category }} alert-dismissible fade show">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}{% endif %}{% endwith %}
+      {% block admin_content %}{% endblock %}
+    </main>
+    <footer class="admin-footer">Portfolio content management · {{ site_settings.website_name if site_settings else 'Portfolio' }}</footer>
+  </div>
+</div>
+<script>
+  window.ADMIN_UNREAD = {{ (unread_message_count or 0)|tojson }};
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }} — Admin{% endblock %}{% block page_title %}{{ title }}{% endblock %}
+{% block admin_content %}
+<div class="admin-heading"><div><a class="back-link" href="{{ url_for('admin.' ~ section) if section not in ['settings','account'] else (url_for('admin.settings') if section == 'settings' else url_for('admin.account')) }}">← Back</a><h1>{{ title }}</h1><p>Update information and save your changes.</p></div></div>
+<section class="admin-panel form-panel">
+  <form method="post" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <div class="admin-form-grid">
+      {% for field in form if field.name not in ['csrf_token','submit'] %}
+        {% set full = field.type == 'TextAreaField' or field.type == 'FileField' %}
+        <div class="admin-field {% if full %}field-full{% endif %}">
+          {% if field.type == 'BooleanField' %}<div class="form-check form-switch">{{ field(class="form-check-input") }}{{ field.label(class="form-check-label") }}</div>
+          {% else %}
+            {{ field.label(class="form-label") }}
+            {% if field.type == 'TextAreaField' %}{{ field(class="form-control", rows="5") }}
+            {% elif field.type == 'FileField' %}
+              {% if field.name == 'gallery_files' %}{{ field(class="form-control", multiple="multiple") }}{% else %}{{ field(class="form-control") }}{% endif %}
+              <small class="form-hint">Allowed file types are validated on upload. Maximum file size: 8 MB.</small>
+              {% if record %}
+                {% if field.name == 'thumbnail_file' and record.thumbnail %}<img class="form-preview" src="{{ url_for('static', filename='uploads/' ~ record.thumbnail) }}" alt="Current thumbnail">{% endif %}
+                {% if field.name == 'image_file' and record.image %}<img class="form-preview" src="{{ url_for('static', filename='uploads/' ~ record.image) }}" alt="Current image">{% endif %}
+                {% if section == 'settings' and field.name == 'logo_file' and record.logo %}<img class="form-preview" src="{{ url_for('static', filename='uploads/' ~ record.logo) }}" alt="Current logo">{% endif %}
+                {% if section == 'settings' and field.name == 'favicon_file' and record.favicon %}<img class="form-preview" src="{{ url_for('static', filename='uploads/' ~ record.favicon) }}" alt="Current favicon">{% endif %}
+                {% if section == 'settings' and field.name == 'banner_file' and record.hero_banner %}<img class="form-preview" src="{{ url_for('static', filename='uploads/' ~ record.hero_banner) }}" alt="Current hero banner">{% endif %}
+                {% if section == 'settings' and field.name == 'hero_file' and record.hero_image %}<img class="form-preview" src="{{ url_for('static', filename='uploads/' ~ record.hero_image) }}" alt="Current hero portrait">{% endif %}
+              {% endif %}
+            {% elif field.name.endswith('_color') or field.name == 'color' %}{{ field(class="form-control", type="color") }}
+            {% else %}{{ field(class="form-control") }}{% endif %}
+          {% endif %}
+          {% for error in field.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="form-actions">{{ form.submit(class="btn btn-primary rounded-pill px-4") }}<a class="btn btn-light rounded-pill px-4" href="{{ url_for('admin.' ~ section) if section not in ['settings','account'] else (url_for('admin.settings') if section == 'settings' else url_for('admin.account')) }}">Cancel</a></div>
+  </form>
+  {% if record and record.images is defined and record.images %}
+  <hr><h2 class="h5">Project gallery</h2><div class="admin-gallery">{% for image in record.images %}<div><img src="{{ url_for('static', filename='uploads/' ~ image.filename) }}" alt="{{ image.alt_text }}"><form method="post" action="{{ url_for('admin.project_image_delete', item_id=record.id, image_id=image.id) }}">{{ csrf_token() }}<button class="btn btn-sm btn-outline-danger">Remove image</button></form></div>{% endfor %}</div>
+  {% endif %}
+</section>
+{% endblock %}

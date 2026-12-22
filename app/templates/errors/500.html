@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block title %}Server error{% endblock %}{% block body %}<main class="error-page"><span>500</span><h1>Something went wrong</h1><p>We couldn’t complete that request. Please try again in a moment.</p><a class="btn btn-primary rounded-pill" href="{{ url_for('public.home') }}">Back to portfolio</a></main>{% endblock %}

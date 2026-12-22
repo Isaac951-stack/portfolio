@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.venv
+venv
+__pycache__
+*.py[cod]
+*.db
+instance
+.pytest_cache
+tests
+README.md
+app/static/uploads/*
+!app/static/uploads/.gitkeep

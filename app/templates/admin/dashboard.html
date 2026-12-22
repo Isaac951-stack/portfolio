@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}Overview — Admin{% endblock %}{% block page_title %}Overview{% endblock %}
+{% block admin_content %}
+<div class="admin-heading"><div><span class="section-kicker">Good to see you</span><h1>Overview</h1><p>Here’s what’s happening with your portfolio.</p></div><a class="btn btn-primary rounded-pill px-4" href="{{ url_for('public.home') }}" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square me-2"></i>View website</a></div>
+<div class="stats-grid">
+  {% for label, key, icon, tone in [('Total projects','projects','fa-regular fa-folder-open','violet'),('Published projects','published_projects','fa-solid fa-arrow-up-right-from-square','teal'),('Blog posts','posts','fa-regular fa-pen-to-square','blue'),('Published articles','published_posts','fa-regular fa-paper-plane','orange'),('Skills','skills','fa-solid fa-bolt','pink'),('Messages','messages','fa-regular fa-envelope','green'),('Unread messages','unread','fa-regular fa-bell','red')] %}
+  <article class="stat-card"><span class="stat-icon {{ tone }}"><i class="{{ icon }}"></i></span><div><span>{{ label }}</span><strong>{{ stats[key] }}</strong></div></article>{% endfor %}
+</div>
+<div class="admin-panel mt-4"><div class="panel-heading"><div><h2>Recent messages</h2><p>The latest notes from your contact form.</p></div><a href="{{ url_for('admin.messages') }}">View all <i class="fa-solid fa-arrow-right ms-1"></i></a></div>
+  {% if recent_messages %}<div class="table-responsive"><table class="table admin-table"><thead><tr><th>From</th><th>Subject</th><th>Received</th><th>Status</th><th></th></tr></thead><tbody>{% for item in recent_messages %}<tr><td><strong>{{ item.name }}</strong><small>{{ item.email }}</small></td><td>{{ item.subject }}</td><td>{{ item.created_at.strftime('%b %d, %Y') }}</td><td><span class="status-pill {{ 'status-unread' if not item.is_read else 'status-published' }}">{{ 'Unread' if not item.is_read else 'Read' }}</span></td><td><a class="table-action" href="{{ url_for('admin.message_detail', item_id=item.id) }}">Open</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="admin-empty"><i class="fa-regular fa-envelope"></i><p>No messages yet.</p></div>{% endif %}
+</div>
+<div class="quick-actions mt-4"><a href="{{ url_for('admin.project_form') }}"><i class="fa-solid fa-plus"></i><span><strong>Add a project</strong><small>Showcase something you’ve built</small></span><i class="fa-solid fa-arrow-right"></i></a><a href="{{ url_for('admin.blog_form') }}"><i class="fa-solid fa-plus"></i><span><strong>Write an article</strong><small>Share an idea with your readers</small></span><i class="fa-solid fa-arrow-right"></i></a></div>
+{% endblock %}

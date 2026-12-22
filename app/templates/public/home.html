@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ site_settings.personal_name }} — {{ site_settings.professional_title }}{% endblock %}
+{% block body %}
+<nav class="navbar navbar-expand-lg portfolio-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#home">
+      {% if site_settings.logo %}<img class="brand-logo" src="{{ url_for('static', filename='uploads/' ~ site_settings.logo) }}" alt="{{ site_settings.website_name }}">{% else %}<span class="brand-mark">{{ site_settings.personal_name[:1] }}</span>{% endif %}
+      {{ site_settings.website_name }}
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        {% for label, anchor in [('Home','home'),('About','about'),('Skills','skills'),('Projects','projects'),('Blog','blog'),('Contact','contact')] %}
+        <li class="nav-item"><a class="nav-link" href="#{{ anchor }}">{{ label }}</a></li>{% endfor %}
+        {% if resume %}<li class="nav-item ms-lg-2"><a class="btn btn-sm btn-outline-primary rounded-pill px-3" href="{{ url_for('public.download_resume') }}"><i class="fa-solid fa-download me-1"></i>CV / Resume</a></li>{% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+<main>
+  <section id="home" class="hero-section" {% if site_settings.hero_banner %}style="--hero-image:url('{{ url_for('static', filename='uploads/' ~ site_settings.hero_banner) }}')"{% endif %}>
+    <div class="container hero-content">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Available for meaningful work</span>
+          <h1>Hi, I’m <span>{{ site_settings.personal_name }}</span>.<br>{{ site_settings.professional_title }}</h1>
+          <p class="hero-lead">{{ site_settings.introduction }}</p>
+          <div class="d-flex flex-wrap gap-3 mt-4">
+            <a class="btn btn-primary btn-lg rounded-pill px-4" href="#projects">Explore my work <i class="fa-solid fa-arrow-right ms-2"></i></a>
+            <a class="btn btn-outline-dark btn-lg rounded-pill px-4" href="#contact">Let’s talk</a>
+            {% if resume %}<a class="btn btn-link btn-lg text-decoration-none" href="{{ url_for('public.download_resume') }}"><i class="fa-solid fa-download me-2"></i>Download CV</a>{% endif %}
+          </div>
+          <div class="hero-socials mt-5">{% for social in socials %}<a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ social.platform }}"><i class="{{ social.icon }}"></i></a>{% endfor %}</div>
+        </div>
+        <div class="col-lg-5 text-center">
+          <div class="hero-portrait-wrap">
+            {% if site_settings.hero_image %}<img class="hero-portrait" src="{{ url_for('static', filename='uploads/' ~ site_settings.hero_image) }}" alt="{{ site_settings.personal_name }}">{% else %}<div class="portrait-placeholder"><i class="fa-regular fa-user"></i></div>{% endif %}
+            <div class="portrait-caption"><span class="caption-icon"><i class="fa-solid fa-sparkles"></i></span><span><strong>Thoughtful by design</strong><small>Reliable by engineering</small></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a class="scroll-hint d-none d-lg-flex" href="#about"><span></span> Scroll to explore</a>
+  </section>
+
+  <section id="about" class="section-pad">
+    <div class="container">
+      <div class="section-heading"><span class="section-kicker">A little about me</span><h2>Curiosity meets <span>craft.</span></h2></div>
+      <div class="row g-5 align-items-start">
+        <div class="col-lg-5">
+          {% if about and about.profile_image %}<img class="about-photo" src="{{ url_for('static', filename='uploads/' ~ about.profile_image) }}" alt="{{ site_settings.personal_name }}">{% endif %}
+          <p class="lead-copy">{{ about.professional_intro if about and about.professional_intro else site_settings.introduction }}</p>
+          {% if about and about.biography %}<p class="muted-copy">{{ about.biography }}</p>{% endif %}
+          {% if about and about.interests %}<div class="about-note"><strong>Outside the code</strong><p>{{ about.interests }}</p></div>{% endif %}
+          {% if about and about.career_goals %}<div class="about-note"><strong>What’s next</strong><p>{{ about.career_goals }}</p></div>{% endif %}
+        </div>
+        <div class="col-lg-6 offset-lg-1">
+          <div class="timeline-list">
+            {% for entry in timeline %}
+            <article class="timeline-item"><span class="timeline-point"></span><div class="d-flex flex-wrap justify-content-between gap-2"><h3>{{ entry.title }}</h3><span class="timeline-date">{{ entry.start_date }}{% if entry.end_date %} — {{ entry.end_date }}{% endif %}</span></div><div class="timeline-org">{{ entry.organization }} · {{ entry.kind|title }}</div>{% if entry.description %}<p>{{ entry.description }}</p>{% endif %}</article>
+            {% else %}<p class="muted-copy">Education and experience will appear here.</p>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" class="section-pad section-surface">
+    <div class="container">
+      <div class="section-heading"><span class="section-kicker">What I work with</span><h2>Skills &amp; <span>toolkit.</span></h2><p>Tools and technologies I use to turn ideas into dependable products.</p></div>
+      <div class="row g-4">{% for skill in skills %}
+        <div class="col-md-6 col-lg-4"><article class="skill-card"><div class="d-flex align-items-center gap-3 mb-3"><span class="skill-icon" style="--skill-color:{{ skill.color }}"><i class="{{ skill.icon }}"></i></span><div class="flex-grow-1"><h3>{{ skill.name }}</h3><small>{{ skill.category }}</small></div><strong>{{ skill.percentage }}%</strong></div><div class="progress" role="progressbar" aria-label="{{ skill.name }} proficiency" aria-valuenow="{{ skill.percentage }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:{{ skill.percentage }}%;background:{{ skill.color }}"></div></div>{% if skill.description %}<p class="skill-description">{{ skill.description }}</p>{% endif %}</article></div>
+      {% else %}<div class="col-12"><p class="empty-state">Skills are being added. Check back soon.</p></div>{% endfor %}</div>
+    </div>
+  </section>
+
+  <section id="projects" class="section-pad">
+    <div class="container">
+      <div class="section-heading d-flex flex-wrap justify-content-between align-items-end gap-3"><div><span class="section-kicker">Selected work</span><h2>Things I’ve <span>built.</span></h2><p>A selection of recent projects and experiments.</p></div></div>
+      <div class="row g-4">{% for project in projects %}
+        <div class="col-md-6 col-lg-4"><article class="project-card h-100">
+          <a class="project-image" href="{{ url_for('public.project_detail', slug=project.slug) }}">{% if project.thumbnail %}<img src="{{ url_for('static', filename='uploads/' ~ project.thumbnail) }}" alt="{{ project.title }}">{% else %}<div class="image-placeholder"><i class="fa-solid fa-layer-group"></i></div>{% endif %}{% if project.featured %}<span class="featured-badge">Featured</span>{% endif %}</a>
+          <div class="project-body"><span class="project-category">{{ project.category }}</span><h3><a href="{{ url_for('public.project_detail', slug=project.slug) }}">{{ project.title }}</a></h3><p>{{ project.description|truncate(145) }}</p><div class="tag-row">{% for technology in project.technologies.split(',') if technology.strip() %}<span>{{ technology.strip() }}</span>{% endfor %}</div><div class="project-links">{% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> Code</a>{% endif %}{% if project.live_url %}<a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live</a>{% endif %}</div></div>
+        </article></div>
+      {% else %}<div class="col-12"><p class="empty-state">Projects will be featured here soon.</p></div>{% endfor %}</div>
+    </div>
+  </section>
+
+  <section id="blog" class="section-pad section-surface">
+    <div class="container">
+      <div class="section-heading"><span class="section-kicker">Notes &amp; ideas</span><h2>From the <span>blog.</span></h2><p>Lessons, ideas, and notes from along the way.</p></div>
+      <div class="row g-4">{% for post in posts %}
+        <div class="col-md-6 col-lg-4"><article class="blog-card h-100">{% if post.image %}<a href="{{ url_for('public.blog_detail', slug=post.slug) }}" class="blog-image"><img src="{{ url_for('static', filename='uploads/' ~ post.image) }}" alt="{{ post.title }}"></a>{% endif %}<div class="blog-card-body">{% if post.category %}<span class="project-category">{{ post.category.name }}</span>{% endif %}<h3><a href="{{ url_for('public.blog_detail', slug=post.slug) }}">{{ post.title }}</a></h3><p>{{ post.summary }}</p><a class="read-link" href="{{ url_for('public.blog_detail', slug=post.slug) }}">Read article <i class="fa-solid fa-arrow-right ms-1"></i></a></div></article></div>
+      {% else %}<div class="col-12"><p class="empty-state">New writing is on the way.</p></div>{% endfor %}</div>
+    </div>
+  </section>
+
+  <section id="contact" class="section-pad contact-section{% if form.errors %} has-validation-errors{% endif %}">
+    <div class="container">
+      <div class="row g-5">
+        <div class="col-lg-5"><span class="section-kicker">Have a good one in mind?</span><h2>Let’s make<br><span>something great.</span></h2><p class="contact-copy">Have a project, opportunity, or just want to say hello? I’d love to hear from you.</p>
+          <div class="contact-details">{% if site_settings.email %}<a href="mailto:{{ site_settings.email }}"><i class="fa-regular fa-envelope"></i>{{ site_settings.email }}</a>{% endif %}{% if site_settings.phone %}<a href="tel:{{ site_settings.phone }}"><i class="fa-solid fa-phone"></i>{{ site_settings.phone }}</a>{% endif %}{% if site_settings.location %}<span><i class="fa-solid fa-location-dot"></i>{{ site_settings.location }}</span>{% endif %}</div>
+          <div class="hero-socials mt-4">{% for social in socials %}<a href="{{ social.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ social.platform }}"><i class="{{ social.icon }}"></i></a>{% endfor %}</div>
+        </div>
+        <div class="col-lg-6 offset-lg-1"><form class="contact-form" method="post" action="{{ url_for('public.contact') }}">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">{{ form.name.label(class="form-label") }}{{ form.name(class="form-control", placeholder="Your name") }}{% for error in form.name.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</div>
+            <div class="col-md-6">{{ form.email.label(class="form-label") }}{{ form.email(class="form-control", placeholder="you@example.com") }}{% for error in form.email.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</div>
+            <div class="col-12">{{ form.subject.label(class="form-label") }}{{ form.subject(class="form-control", placeholder="What’s this about?") }}{% for error in form.subject.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</div>
+            <div class="col-12">{{ form.message.label(class="form-label") }}{{ form.message(class="form-control", rows="5", placeholder="Tell me a little about it...") }}{% for error in form.message.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</div>
+            <div class="hp-field" aria-hidden="true">{{ form.website(tabindex="-1", autocomplete="off") }}</div>
+            <div class="col-12"><button class="btn btn-primary btn-lg rounded-pill px-4" type="submit">Send message <i class="fa-solid fa-paper-plane ms-2"></i></button></div>
+          </div>
+        </form></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><div class="container d-flex flex-wrap justify-content-between align-items-center gap-3"><span>{{ site_settings.footer_text }}</span><span>{{ site_settings.copyright_text or ('© ' ~ site_settings.personal_name) }}</span><a href="{{ url_for('auth.login') }}" class="admin-link">Admin</a></div></footer>
+{% endblock %}

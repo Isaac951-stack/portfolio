@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} — {{ site_settings.website_name }}{% endblock %}
+{% block body %}
+<nav class="navbar portfolio-nav"><div class="container"><a class="navbar-brand fw-bold" href="{{ url_for('public.home') }}">← {{ site_settings.website_name }}</a><a href="{{ url_for('public.home') }}#projects" class="nav-link">All projects</a></div></nav>
+<article class="article-shell container project-detail">
+  {% if project.thumbnail %}<img class="article-cover" src="{{ url_for('static', filename='uploads/' ~ project.thumbnail) }}" alt="{{ project.title }}">{% endif %}
+  <header class="article-header"><span class="section-kicker">{{ project.category }}</span><h1>{{ project.title }}</h1><p>{{ project.description }}</p><div class="tag-row justify-content-center">{% for technology in project.technologies.split(',') if technology.strip() %}<span>{{ technology.strip() }}</span>{% endfor %}</div><div class="project-links justify-content-center">{% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> Repository</a>{% endif %}{% if project.live_url %}<a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live demo</a>{% endif %}</div></header>
+  {% if project.images %}<div class="project-gallery">{% for image in project.images %}<img src="{{ url_for('static', filename='uploads/' ~ image.filename) }}" alt="{{ image.alt_text or project.title }}">{% endfor %}</div>{% endif %}
+</article>
+{% endblock %}
